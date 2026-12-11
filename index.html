@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5efff">
+  <title>Closer — Couples Card Deck</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #faf7ff;
+      --surface: #fff;
+      --surface-soft: #f3edff;
+      --ink: #302544;
+      --muted: #82768f;
+      --accent: #9c72d5;
+      --accent-strong: #7850b5;
+      --accent-soft: #eadcff;
+      --line: #eee7f6;
+      --shadow: 0 24px 70px rgba(80, 51, 110, .12);
+      --glow: rgba(179, 139, 235, .25);
+    }
+
+    [data-theme="masculine"] {
+      color-scheme: dark;
+      --page: #101827;
+      --surface: #192437;
+      --surface-soft: #202e44;
+      --ink: #f4f0e8;
+      --muted: #a4afbf;
+      --accent: #e9b957;
+      --accent-strong: #f2ca78;
+      --accent-soft: #443a2b;
+      --line: #2a384c;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .28);
+      --glow: rgba(233, 185, 87, .13);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 12% 0%, var(--glow), transparent 34rem),
+        var(--page);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      transition: background .3s ease, color .3s ease;
+    }
+    button { font: inherit; }
+    .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 44px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 48px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 800; letter-spacing: -.06em; }
+    .brand-mark {
+      display: grid; width: 38px; height: 38px; place-items: center; border-radius: 13px;
+      background: var(--accent-soft); color: var(--accent-strong); font-size: 19px;
+    }
+    .profile-pill { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 650; cursor: pointer; }
+    .profile-pill:hover { background: var(--surface-soft); }
+    .profile-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    .intro { max-width: 680px; margin: 0 auto 34px; text-align: center; }
+    .eyebrow { color: var(--accent-strong); font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+    h1 { margin: 12px 0 10px; font-size: clamp(36px, 6vw, 58px); letter-spacing: -.065em; line-height: 1.02; }
+    .intro p { max-width: 525px; margin: 0 auto; color: var(--muted); font-size: 15px; line-height: 1.7; }
+    .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); align-items: start; gap: 24px; }
+    .sidebar, .deck-panel { border: 1px solid var(--line); border-radius: 24px; background: var(--surface); box-shadow: var(--shadow); }
+    .sidebar { padding: 19px; }
+    .side-label { margin: 2px 0 13px 4px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .category-list { display: grid; gap: 7px; }
+    .category {
+      display: flex; width: 100%; align-items: center; gap: 12px; padding: 12px;
+      border: 1px solid transparent; border-radius: 14px; background: transparent; color: var(--ink);
+      text-align: left; cursor: pointer; transition: .18s ease;
+    }
+    .category:hover { background: var(--surface-soft); }
+    .category.active { border-color: var(--line); background: var(--surface-soft); }
+    .category-icon { display: grid; width: 39px; height: 39px; flex: 0 0 auto; place-items: center; border-radius: 12px; background: var(--surface-soft); font-size: 18px; }
+    .category.active .category-icon { background: var(--accent-soft); }
+    .category-copy { flex: 1; }
+    .category-name { display: block; font-size: 13px; font-weight: 750; }
+    .category-detail { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .count { color: var(--muted); font-size: 11px; }
+    .sidebar-note { margin: 22px 4px 2px; padding-top: 17px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .sidebar-note strong { color: var(--ink); }
+    .deck-panel { min-height: 550px; padding: 25px; }
+    .deck-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .deck-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.025em; }
+    .deck-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .deck-progress { color: var(--muted); font-size: 11px; font-weight: 700; }
+    .card-stage { display: grid; min-height: 386px; place-items: center; padding: 24px 0 19px; perspective: 1200px; }
+    .flashcard {
+      position: relative; display: flex; width: min(100%, 520px); min-height: 315px; flex-direction: column;
+      justify-content: space-between; overflow: hidden; padding: 29px; border: 1px solid var(--line);
+      border-radius: 22px; background:
+        radial-gradient(ellipse at 100% 0%, var(--glow), transparent 55%),
+        var(--surface); box-shadow: 0 18px 45px rgba(35, 25, 50, .09);
+      transform: rotateX(0); animation: arrive .3s ease;
+    }
+    @keyframes arrive { from { opacity: .4; transform: translateY(9px) rotateX(-2deg); } to { opacity: 1; transform: translateY(0) rotateX(0); } }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .card-tag { padding: 7px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-strong); font-size: 10px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+    .card-number { color: var(--muted); font-size: 11px; }
+    .prompt { max-width: 430px; margin: 24px auto; font-size: clamp(22px, 3.5vw, 31px); font-weight: 680; letter-spacing: -.045em; line-height: 1.3; text-align: center; }
+    .card-hint { color: var(--muted); font-size: 11px; line-height: 1.5; text-align: center; }
+    .controls { display: flex; justify-content: center; gap: 10px; }
+    .btn { display: inline-flex; min-height: 45px; align-items: center; justify-content: center; gap: 9px; padding: 0 19px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 750; cursor: pointer; transition: transform .15s, background .15s; }
+    .btn:hover { transform: translateY(-2px); background: var(--surface-soft); }
+    .btn-primary { border-color: transparent; background: var(--accent); color: #fff; box-shadow: 0 8px 18px var(--glow); }
+    [data-theme="masculine"] .btn-primary { color: #192033; }
+    .btn-primary:hover { background: var(--accent-strong); }
+    .btn:focus-visible, .category:focus-visible, .choice:focus-visible, .check:focus-visible, .profile-pill:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .footer-note { margin: 19px 0 0; color: var(--muted); font-size: 11px; text-align: center; }
+    .modal-backdrop { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(18, 19, 30, .58); backdrop-filter: blur(8px); }
+    .modal { width: min(100%, 460px); padding: 30px; border: 1px solid var(--line); border-radius: 25px; background: var(--surface); box-shadow: 0 30px 100px rgba(0, 0, 0, .28); }
+    .modal-mark { display: grid; width: 47px; height: 47px; place-items: center; border-radius: 15px; background: var(--accent-soft); font-size: 22px; }
+    .modal h2 { margin: 20px 0 8px; font-size: 25px; letter-spacing: -.05em; }
+    .modal p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 20px 0 14px; }
+    .choice { padding: 15px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 750; cursor: pointer; }
+    .choice:hover, .choice.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .check-row { display: flex; align-items: flex-start; gap: 10px; margin: 19px 0; color: var(--muted); font-size: 11px; line-height: 1.55; cursor: pointer; }
+    .check { margin: 2px 0 0; accent-color: var(--accent); }
+    .modal-action { width: 100%; }
+    .privacy { margin-top: 13px !important; font-size: 10px !important; text-align: center; }
+    .hidden { display: none !important; }
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 28px, 560px); padding-top: 19px; }
+      .topbar { margin-bottom: 34px; }
+      .layout { grid-template-columns: 1fr; gap: 15px; }
+      .sidebar { padding: 12px; }
+      .side-label { margin: 2px 6px 9px; }
+      .category-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+      .category { display: flex; flex-direction: column; gap: 6px; padding: 8px 3px; text-align: center; }
+      .category-icon { width: 35px; height: 35px; }
+      .category-name { font-size: 10px; }
+      .category-detail, .count, .sidebar-note { display: none; }
+      .deck-panel { min-height: 500px; padding: 18px; }
+      .card-stage { min-height: 350px; }
+      .flashcard { min-height: 300px; padding: 23px 20px; }
+      .intro p { font-size: 13px; }
+    }
+    @media (max-width: 390px) {
+      .profile-pill { font-size: 11px; }
+      .deck-panel { padding: 15px; }
+      .controls .btn { padding: 0 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">♡</span><span>closer</span></div>
+      <button class="profile-pill" id="gender-tab" type="button" aria-haspopup="dialog" aria-controls="welcome-modal" aria-expanded="true"><span class="profile-dot" aria-hidden="true"></span><span id="profile-label">Gender: choose</span></button>
+    </header>
+
+    <section class="intro">
+      <div class="eyebrow">A little closer, one card at a time</div>
+      <h1>Make room for <span style="color:var(--accent-strong)">connection.</span></h1>
+      <p>Thoughtful questions, playful heat, and sweet little dares—made for two people who want to keep discovering each other.</p>
+    </section>
+
+    <section class="layout" aria-label="Couples card deck">
+      <aside class="sidebar">
+        <div class="side-label">Choose your deck</div>
+        <nav class="category-list" aria-label="Card categories">
+          <button class="category active" data-category="deep" aria-pressed="true">
+            <span class="category-icon" aria-hidden="true">♡</span><span class="category-copy"><span class="category-name">Know You</span><span class="category-detail">Deep connection</span></span><span class="count">2,000</span>
+          </button>
+          <button class="category" data-category="spicy" aria-pressed="false">
+            <span class="category-icon" aria-hidden="true">✦</span><span class="category-copy"><span class="category-name">Turn Up</span><span class="category-detail">Spicy questions</span></span><span class="count">2,000</span>
+          </button>
+          <button class="category" data-category="dares" aria-pressed="false">
+            <span class="category-icon" aria-hidden="true">❋</span><span class="category-copy"><span class="category-name">Little Dares</span><span class="category-detail">Intimate & playful</span></span><span class="count">2,000</span>
+          </button>
+          <button class="category" data-category="random" aria-pressed="false">
+            <span class="category-icon" aria-hidden="true">⤨</span><span class="category-copy"><span class="category-name">Surprise Me</span><span class="category-detail">A bit of everything</span></span><span class="count">All</span>
+          </button>
+        </nav>
+        <p class="sidebar-note"><strong>Play your way.</strong><br>Choose a deck, take turns, and let every card spark a conversation or a moment together.</p>
+      </aside>
+
+      <section class="deck-panel" aria-live="polite">
+        <div class="deck-head">
+          <div><h2 class="deck-title" id="deck-title">Know You</h2><p class="deck-subtitle" id="deck-subtitle">Questions for a closer kind of knowing.</p></div>
+          <div class="deck-progress" id="deck-progress">CARD 1</div>
+        </div>
+        <div class="card-stage">
+          <article class="flashcard" id="flashcard">
+            <div class="card-top"><span class="card-tag" id="card-tag">Connection</span><span class="card-number" id="card-number">01 / 12</span></div>
+            <p class="prompt" id="prompt">What small thing can I do that makes you feel especially cared for?</p>
+            <div class="card-hint" id="card-hint">Take turns answering. Listen without trying to fix anything.</div>
+          </article>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary" id="next-btn" type="button">Next card <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="footer-note">No score, no wrong answers. Just the two of you.</p>
+      </section>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <section class="modal">
+      <div class="modal-mark" aria-hidden="true">♡</div>
+      <h2 id="modal-title">Are you male or female?</h2>
+      <p>Choose your profile to set the color theme and personalize one reflection. The questions do not assume gender roles.</p>
+      <div class="choices" role="group" aria-label="Are you male or female?">
+        <button class="choice" type="button" data-theme-choice="feminine">✿ &nbsp; Female</button>
+        <button class="choice" type="button" data-theme-choice="masculine">✦ &nbsp; Male</button>
+      </div>
+      <p><strong>Terms &amp; consent:</strong> This deck is for adults 18 and older. Both partners agree to participate freely, respect each other's limits, and stop if either person wants to. Prompts are invitations, never obligations.</p>
+      <label class="check-row"><input class="check" id="adult-check" type="checkbox"><span>We are both 18 or older and agree to these terms.</span></label>
+      <button class="btn btn-primary modal-action" id="start-btn" type="button" disabled><span id="start-label">Start our deck</span><span aria-hidden="true">→</span></button>
+      <p class="privacy">No account needed. Nothing is sent to a server.</p>
+    </section>
+  </div>
+
+  <script>
+    const decks = {
+      deep: {
+        title: "Know You", subtitle: "Questions for a closer kind of knowing.",
+        cards: [
+          ["Connection", "What small thing can I do that makes you feel especially cared for?", "Take turns answering. Listen without trying to fix anything."],
+          ["Love language", "When do you feel most loved by me: through words, time, help, touch, or thoughtful gifts?", "There is no wrong answer—and it can change over time."],
+          ["Your happy place", "What kind of ordinary day leaves you feeling genuinely happy and recharged?", "Ask what part of that day you could share together."],
+          ["Feeling seen", "What is something about you that you wish more people understood?", "Make space for the whole answer."],
+          ["Little gestures", "What is one tiny gesture from me that would brighten a difficult day?", "Be specific: a message, a snack, a hug, or something else."],
+          ["Feeling safe", "What helps you feel emotionally safe enough to be fully yourself with me?", "Listen with curiosity, not defensiveness."],
+          ["Shared joy", "What is something we used to do together that you would love to bring back?", "Pick a day to try it again."],
+          ["Support", "When you are stressed, do you prefer comfort, practical help, distraction, or a little space first?", "You can have different answers for different days."],
+          ["Being appreciated", "What is something you do for us that you would love me to notice more often?", "Tell them one thing you appreciate right now."],
+          ["Dreams", "What is a hope or dream you have not talked about much lately?", "Ask how you can cheer them on."],
+          ["Affection", "What kind of affection feels best when we are out together, and what feels best in private?", "Boundaries and preferences both deserve respect."],
+          ["Growing together", "What is one way you feel our relationship has helped you grow?", "Share your answer, too."]
+        ]
+      },
+      spicy: {
+        title: "Turn Up", subtitle: "Explicit, intimate questions for adults.",
+        cards: [
+          ["Chemistry", "What kind of look, message, or moment from me makes you feel most desired?", "Share only what feels comfortable."],
+          ["The mood", "What helps you shift from everyday mode into feeling close and flirtatious?", "Think atmosphere, timing, words, or affection."],
+          ["A favorite", "What kind of kiss do you wish we had more often?", "You can demonstrate only if you both want to."],
+          ["Initiation", "How do you most enjoy being flirted with or invited into intimacy?", "Talk about what feels exciting and what does not."],
+          ["Curiosity", "Is there a new kind of date-night atmosphere you would like us to try at home?", "Keep it within both of your comfort zones."],
+          ["Feeling wanted", "What makes you feel attractive and wanted by me outside the bedroom?", "A specific compliment can go a long way."],
+          ["After closeness", "What kind of affection or check-in feels good after an intimate moment?", "There is no one-size-fits-all answer."],
+          ["Your pace", "What helps you feel relaxed enough to be playful and present together?", "It is always okay to say 'not tonight'."],
+          ["Fantasy date", "If we planned a romantic, grown-up date with no distractions, what would make it feel irresistible?", "Keep the plan mutual and pressure-free."],
+          ["A yes, a maybe", "Name one kind of affectionate moment you love, and one you might be curious to talk about.", "A maybe is a conversation—not a promise."]
+        ]
+      },
+      dares: {
+        title: "Little Dares", subtitle: "Dirty dares for two.",
+        cards: [
+          ["Sweet dare", "Pull your partner close for a long, lingering hug.", "Make the moment yours."],
+          ["Whisper", "Whisper one sincere compliment you do not say often enough.", "Make it personal."],
+          ["Kiss", "Ask your partner where they want a kiss, then kiss them there.", "Take your time."],
+          ["Slow moment", "Hold hands and take three slow breaths together, matching each other's pace.", "Set the tone."],
+          ["Flirt", "Send your partner a playful, affectionate message while sitting right beside them.", "Read it aloud."],
+          ["Choose the song", "Pick a song that makes you think of your partner and share why.", "Bonus: sway together for one chorus."],
+          ["Massage", "Give your partner a slow shoulder or hand massage.", "Take your time."],
+          ["Appreciation", "Name three things you find lovely about your partner—one about who they are.", "Let them receive it without needing to reply."],
+          ["Kiss pause", "Give your partner a slow kiss, then let the anticipation linger.", "Keep it playful."],
+          ["Plan a moment", "Let your partner choose one intimate thing to do together right now.", "Make the moment yours."]
+        ]
+      }
+    };
+
+    function shuffleCards(cards) {
+      const shuffled = cards.slice();
+      for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+      }
+      return shuffled;
+    }
+
+    const deepTopics = [
+      "feeling emotionally safe", "sharing your worries", "receiving reassurance", "repairing things after a disagreement",
+      "feeling noticed in everyday life", "making time for each other", "balancing closeness and independence",
+      "talking about the future", "celebrating each other's wins", "asking for help", "sharing affection in public",
+      "being affectionate in private", "talking about boundaries", "feeling appreciated", "making decisions as a team",
+      "handling stressful weeks", "making a home together", "creating new traditions", "talking through hurt feelings",
+      "keeping romance alive", "making room for fun", "supporting each other's goals", "building trust day by day",
+      "feeling listened to", "sharing responsibilities", "welcoming each other home", "taking quiet time together",
+      "trying new things as a couple", "making apologies meaningful", "being vulnerable with each other",
+      "giving each other space", "staying connected when busy", "discussing money and plans", "sharing family traditions",
+      "talking about personal growth", "making ordinary days special", "showing gratitude", "comforting each other",
+      "laughing together", "making plans for a perfect weekend", "talking about what you need", "feeling accepted as you are",
+      "handling different opinions", "making time for friends and hobbies", "being patient with each other",
+      "creating a life that feels like yours", "sharing difficult memories", "talking about hopes and fears",
+      "feeling confident in the relationship", "trying a new date idea", "checking in after time apart",
+      "making space for each other's feelings", "expressing love in small ways", "being a good listener",
+      "making a fresh start after a hard day", "keeping promises", "navigating change together", "feeling proud of your relationship",
+      "sharing what makes you happy", "being thoughtful during a busy day", "talking about a meaningful memory",
+      "feeling close without words", "choosing what to prioritize", "encouraging each other's ambitions",
+      "being honest when something feels off", "making decisions about the future", "showing affection when stressed",
+      "making each other feel at home", "sharing a personal dream", "finding joy in simple routines",
+      "talking about what you admire", "respecting a request for space", "making a hard conversation gentler",
+      "noticing when the other needs comfort", "building rituals that feel meaningful", "working through a misunderstanding",
+      "talking about what commitment means", "making room for spontaneity", "feeling seen for who you are",
+      "sharing the best part of your week", "learning something new about each other"
+    ];
+
+    const deepFormats = [
+      (topic) => `What helps you feel most supported with ${topic}?`,
+      (topic) => `What would you like me to understand about ${topic}?`,
+      (topic) => `How could we make ${topic} feel even better for both of us?`,
+      (topic) => `When does ${topic} feel easiest to talk about?`,
+      (topic) => `What is one small thing I can do to nurture ${topic}?`,
+      (topic) => `What do you appreciate about the way we handle ${topic}?`,
+      (topic) => `What would you like more of when it comes to ${topic}?`,
+      (topic) => `What makes ${topic} feel safe and comfortable for you?`,
+      (topic) => `How has your view of ${topic} changed over time?`,
+      (topic) => `What memory comes to mind when you think about ${topic}?`,
+      (topic) => `What is something about ${topic} you have not shared with me yet?`,
+      (topic) => `How can I better notice what you need around ${topic}?`,
+      (topic) => `What would a really good experience of ${topic} look like to you?`,
+      (topic) => `Which part of ${topic} matters most to you right now?`,
+      (topic) => `What is one question you wish I would ask about ${topic}?`,
+      (topic) => `How do you like to communicate about ${topic}?`,
+      (topic) => `What boundary would help you feel respected around ${topic}?`,
+      (topic) => `What would make ${topic} feel more like a team effort?`,
+      (topic) => `What is one thing you have learned about yourself through ${topic}?`,
+      (topic) => `When have you felt especially close to me through ${topic}?`,
+      (topic) => `What could we try differently next time ${topic} comes up?`,
+      (topic) => `What do you hope we create together through ${topic}?`,
+      (topic) => `How can we bring more joy into ${topic}?`,
+      (topic) => `What is a small sign that tells you ${topic} is going well?`,
+      (topic) => `What do you wish people understood about your experience of ${topic}?`
+    ];
+
+    const spicyTopics = [
+      "being kissed slowly", "a long, lingering make-out", "being flirted with across a room", "a kiss that turns intense",
+      "a whispered invitation", "taking the lead while kissing", "letting me take the lead", "a playful, private tease",
+      "a hand resting on your waist", "being kissed along your neck", "a sensual massage", "a close dance at home",
+      "a cheeky text before a date", "a bold compliment in your ear", "being pulled gently into a kiss",
+      "a slow build of anticipation", "a surprise kiss in a private moment", "being admired while getting ready",
+      "a favorite outfit worn just for me", "a kiss that leaves you wanting another", "a steamy date night at home",
+      "the first move being made confidently", "a kiss that starts sweet and gets passionate", "a private pet name",
+      "the lights low and music playing", "being told exactly what I find irresistible about you", "a playful almost-kiss",
+      "a lingering embrace", "a kiss somewhere unexpected but private", "being asked what kind of touch you want",
+      "a flirtatious look that says everything", "a sensual surprise you choose together", "a bold confession about desire",
+      "a make-out session with no rush", "being invited to set the pace", "a playful role-reversal you both agree on",
+      "a slow reveal of a favorite look", "a steamy scene from your imagination", "a private dance just for me",
+      "a romantic evening with no distractions", "a kiss after being apart all day", "a whispered fantasy date",
+      "being asked what turns you on", "a teasing compliment that makes you blush", "exploring what kind of kisses you love",
+      "a close cuddle that becomes more flirtatious", "a daring but respectful first move", "a sexy way to say goodnight",
+      "a lingering kiss goodbye", "being told how much I want you", "a playful challenge that builds tension",
+      "a private moment stolen during date night", "being kissed exactly where you ask", "a sensual song chosen for you",
+      "a moment when we both feel irresistible", "a bold invitation to come closer", "a little anticipation before we reunite",
+      "a slow kiss with eye contact", "a tender touch that feels electric", "a flirty secret shared between us",
+      "a romantic scene that feels a little wicked", "a passionate kiss with a check-in", "being asked what you want next",
+      "a playful side of our chemistry", "a daring question about a fantasy", "a kiss that makes you forget the time",
+      "a confident invitation to make out", "a sexy compliment about your body", "being appreciated in a sensual way",
+      "a private evening dressed up for each other", "a gentle, teasing touch over clothes", "a fantasy date with a surprise ending",
+      "being kissed while you choose the next move", "a naughty message you can answer honestly",
+      "a slow, close dance that turns up the heat", "a kiss in your favorite spot", "a playful hint about later",
+      "a bold request for more affection", "a night where we take our time", "a secret signal for wanting a kiss",
+      "giving oral sex", "receiving oral sex", "mutual oral sex", "penetrative sex", "being on top during sex",
+      "choosing a position that feels good for both of you", "dirty talk during sex", "watching each other masturbate",
+      "mutual masturbation", "using hands to pleasure each other", "using a vibrator together", "introducing a new toy",
+      "being blindfolded by a trusted partner", "light restraint with agreed limits", "playful spanking with a safeword",
+      "role-play between consenting adults", "asking for exactly the pressure and pace you want", "building toward orgasm together",
+      "being told exactly how your partner wants to be touched", "taking turns being in control", "talking about anal play and boundaries",
+      "trying a new position in private", "being watched while you touch yourself", "giving detailed directions during sex",
+      "being teased over your clothes before undressing", "a shower together that turns sexual", "a private striptease followed by a clear check-in",
+      "exploring a fantasy without pressure to perform", "talking through safer sex and protection before getting carried away",
+      "being asked before any intimate touch", "stopping to check in even when things get intense", "making an explicit yes-no-maybe list",
+      "having sex with the lights on", "having sex with the lights low", "taking turns describing what feels best",
+      "a slow start that builds into passionate sex", "a quick, heated make-out before deciding what comes next",
+      "an unhurried night focused on each other's pleasure", "asking for an orgasm or saying what would help",
+      "exploring a fantasy about being seduced", "being kissed and touched exactly where you ask",
+      "talking about what words feel hot and which feel off-limits", "an intimate scene where either person can pause instantly",
+      "giving your partner a clear, enthusiastic invitation to touch you", "being guided through a fantasy with ongoing check-ins",
+      "sharing a detailed sexual fantasy without needing to act it out", "trying a new kind of consensual dirty talk",
+      "deciding together what stays on and what comes off", "having your clitoris licked or sucked",
+      "having your cock sucked", "giving your partner head until they come", "being eaten out until you come",
+      "having your partner finger you", "sliding your fingers inside your partner while they guide you",
+      "watching your partner touch their clit", "watching your partner stroke their cock",
+      "having your partner use a vibrator on you", "coming on your partner's chest with permission",
+      "being asked to beg for more, with a safeword", "telling your partner exactly how deep or fast to go",
+      "being fingered while you make out", "having your nipples sucked or teased",
+      "having your partner lick and kiss you between your thighs", "taking turns making each other come",
+      "being held down gently while you stay in control with a safeword",
+      "having your partner talk dirty while they touch you", "choosing whether to swallow after oral sex",
+      "being asked where you want your partner to come", "getting on top and setting the rhythm",
+      "being taken from behind only if you both want that position", "having your partner use their mouth and hands together",
+      "being touched under your underwear after saying exactly where and how", "asking your partner to stop just before you come, then deciding whether to continue",
+      "having sex while you tell your partner every move you want", "being kissed all over before your partner goes down on you",
+      "taking my cock in your mouth until I come", "having me eat you out until you come",
+      "feeling my fingers inside you while I kiss you", "riding me while I rub your clit",
+      "having me fuck you from behind", "having you fuck me from behind",
+      "telling me exactly how you want my cock inside you", "having me use my mouth on your clit",
+      "sucking my cock while I tell you how good you feel", "having me suck your clit while you guide my head",
+      "letting me finger you until you come", "using your hand to make my cock come",
+      "using your mouth and hands on my cock", "having me use my mouth and fingers on you",
+      "coming in your mouth", "having me come on your chest",
+      "having you come on my chest", "making each other come with a toy",
+      "having sex while you ride me and set the pace", "having me hold your hips while you ride me",
+      "being told to beg for my cock", "telling me to beg for your pussy",
+      "having me tease your clit before I let you come", "being edged while I tell you when you can come",
+      "having me spank you while you ride me", "being blindfolded while I eat you out",
+      "letting me tie your hands while you tell me what to do", "taking turns being in control during sex",
+      "having you tell me where to put my mouth", "telling me exactly where to put my fingers",
+      "having me finger you while I use my tongue on your clit", "having your nipples sucked while I fuck you",
+      "having me use a vibrator on your clit while I watch", "letting me use a toy on you while you watch me",
+      "trying anal play with plenty of lube and a position you choose", "using a strap-on in a role you both choose",
+      "being called a filthy name you secretly love", "telling me the dirtiest thing you want me to say",
+      "having me kiss down your stomach and between your thighs", "kissing down my stomach before taking me in your mouth",
+      "having me touch you under your underwear while you make out", "touching me under my underwear while we kiss",
+      "getting completely naked while your partner watches", "watching your partner take off their clothes slowly",
+      "having me make you come with my fingers", "making me come with your mouth",
+      "having me come in your mouth after you ask for it", "swallowing my come because you want to",
+      "having me ask you exactly how you want to come", "telling me exactly how you want me to make you come",
+      "a rougher make-out that turns into passionate sex", "slow, deep sex while you look into each other's eyes",
+      "having me pull your hair while you give me oral sex", "pulling my hair while I go down on you",
+      "having me hold you down while you use the safeword you chose", "giving me a safeword before you let me take control"
+    ];
+
+    const spicyFormats = [
+      (topic) => `What about ${topic} makes you feel most desired?`,
+      (topic) => `How would you want me to begin ${topic}?`,
+      (topic) => `What detail would make ${topic} especially tempting?`,
+      (topic) => `Would you rather take the lead or let me lead with ${topic}?`,
+      (topic) => `What kind of mood would make ${topic} irresistible?`,
+      (topic) => `What would you want me to whisper as we explore ${topic}?`,
+      (topic) => `What would make ${topic} feel deliciously unhurried?`,
+      (topic) => `How could we make ${topic} feel more daring while staying comfortable?`,
+      (topic) => `What would be your ideal setting for ${topic}?`,
+      (topic) => `What is your favorite version of ${topic}?`,
+      (topic) => `What would you want to happen after we explore ${topic}?`,
+      (topic) => `What could I do to make ${topic} feel more personal?`,
+      (topic) => `What would make ${topic} feel playful and mutual?`,
+      (topic) => `What boundary would you want respected around ${topic}?`,
+      (topic) => `What is something new you might be curious to try with ${topic}?`,
+      (topic) => `How would you let me know you wanted ${topic}?`,
+      (topic) => `What would make ${topic} feel safe enough to fully enjoy?`,
+      (topic) => `Which would you choose for ${topic}: soft and slow or bold and teasing?`,
+      (topic) => `What kind of invitation would make you grin before ${topic}?`,
+      (topic) => `What would you want to hear from me as we explore ${topic}?`,
+      (topic) => `What is the most daring version of ${topic} you would enjoy?`,
+      (topic) => `How could we build anticipation for ${topic}?`,
+      (topic) => `What would make you feel confident asking for ${topic}?`,
+      (topic) => `What detail would you change about ${topic}?`,
+      (topic) => `What kind of affection would feel good after we explore ${topic}?`,
+      (topic) => `Describe in explicit detail how you want ${topic} to feel and unfold.`,
+      (topic) => `What would you want me to say to you as we explore ${topic}?`,
+      (topic) => `What is the hottest version of ${topic} you would genuinely want to try?`,
+      (topic) => `What specific touches would you want as part of ${topic}?`,
+      (topic) => `What exact touch, pace, and pressure would make ${topic} feel incredible?`,
+      (topic) => `Would you want to explore ${topic} tonight? Tell me exactly what you would and would not want.`,
+      (topic) => `What would make you ask for more as we explore ${topic}, and what is your hard stop?`,
+      (topic) => `What is your dirtiest thought involving ${topic} that you would feel good sharing?`,
+      (topic) => `How could we make exploring ${topic} intense while still respecting limits?`,
+      (topic) => `What would you want to hear me say as we explore ${topic}?`,
+      (topic) => `What specific touch would you want as we explore ${topic}?`,
+      (topic) => `What would you want to do to each other if you explored ${topic}?`,
+      (topic) => `What would you want to happen right before and after ${topic}?`,
+      (topic) => `How would you tell me to slow down, change something, or stop if we explored ${topic}?`
+    ];
+
+    const dareActions = [
+      "share three things you find irresistible about your partner", "give a slow kiss and ask if they want another",
+      "whisper what you find sexiest about them", "let your partner choose where to kiss you, over clothing",
+      "trade your boldest sincere compliments", "make the look you give when you want a kiss",
+      "share a 20-second make-out", "describe a private date you would love to have",
+      "trace a heart on their palm and kiss it", "tell them what they are wearing that you find distracting",
+      "ask for a kiss in your most confident voice", "give a slow shoulder kiss",
+      "choose a song for a close, private dance", "whisper three things you find sexy about each other",
+      "hold eye contact and take turns naming what you want next", "offer a sensual hand or shoulder massage",
+      "describe a fantasy date you would love to act out", "kiss for ten seconds, then ask what they enjoyed",
+      "choose a favorite outfit for them to wear on another night", "give a teasing almost-kiss, then kiss them",
+      "say one thing you would love to hear whispered to you", "pull them close",
+      "trade one flirty secret each", "ask where they would like a kiss",
+      "describe the first moment you found them attractive", "give a slow kiss to their hand or cheek",
+      "offer a playful, fully clothed striptease to one song", "ask what kind of touch they want, then follow their lead",
+      "send them a steamy text while they watch", "let them direct a 30-second close dance",
+      "name a yes, a maybe, and a no for tonight's affection", "share a kiss and pause to check in",
+      "tell them exactly where you would like a kiss", "give a lingering hug and let either person end it",
+      "take turns describing a favorite memory of your chemistry", "whisper a flirtatious invitation",
+      "ask them to choose a place for a gentle kiss", "trade one thing you want more of in your intimate life",
+      "give them an appreciative look and name what caught your eye", "choose a private pet name for each other",
+      "kiss for one song", "choose a comfortable pose for a private photo you keep between you",
+      "share the most romantic way you can imagine being seduced", "ask them to guide your hand to a place that feels good over clothing",
+      "make up a secret signal for “come kiss me”", "take turns naming one thing you want to explore together",
+      "give a slow kiss along your partner's neck", "tell them what you find attractive about their voice",
+      "pull them into a kiss and cuddle close", "make a slow, playful attempt to steal a kiss",
+      "whisper what you would like to do on your next date night", "give a slow kiss and ask what they want next",
+      "share a cheeky compliment that would make them blush", "dance close together",
+      "take the lead on the next affectionate move", "take turns describing a kiss you would love to share",
+      "give them a kiss that turns into a deep make-out", "say “I want you” in a way that feels natural",
+      "tell them what would make them feel especially desired tonight", "take turns choosing between a slow kiss and a playful one",
+      "tell them one thing you want to try on a future date", "make out slowly, then get more intense",
+      "give a bold compliment and let it land", "offer a whispered invitation to cuddle closer",
+      "tease them until they blush", "plan a steamy evening together",
+      "take turns naming one thing you find magnetic about the other", "choose a song for a private slow dance",
+      "share the most attractive thing your partner did this week", "tell them how you would flirt if you were strangers",
+      "sit close and hold their gaze", "describe a sensual scene starring the two of you",
+      "tell them what would make them feel adored right now", "give a playful wink and take the lead on the next move",
+      "share a private compliment you have been saving", "tell them what kind of kiss you hope to get later",
+      "ask whether they want a kiss, a massage, or a close moment",
+      "tell your partner in explicit detail what you want them to do to you",
+      "describe a sexual fantasy from beginning to end",
+      "tell them exactly what kind of oral sex you want",
+      "take turns giving clear directions for a slow touch over clothes",
+      "make an explicit yes-no-maybe list for sex acts and share one answer each",
+      "choose a sex position you both want to try",
+      "tell your partner what kind of dirty talk you want to hear and what words are off-limits",
+      "watch each other touch yourselves",
+      "use a toy on each other",
+      "spank your partner lightly while they tell you what feels good",
+      "describe exactly how you would like to be kissed and touched before sex",
+      "take turns saying what would help you reach orgasm",
+      "try a playful restraint fantasy",
+      "choose a role-play scenario together",
+      "share your boldest yes, your maybe, and your fantasy",
+      "masturbate each other while you watch",
+      "take a shower together and let things get heated",
+      "tell your partner where you want their hands and ask where they want yours",
+      "talk through safer-sex protection and STI testing before choosing any new sexual activity",
+      "give your partner oral sex until they come",
+      "let your partner use their mouth on you and guide them with clear words",
+      "use your hand to masturbate your partner while they direct your pace and pressure",
+      "ask your partner to touch your clit or cock exactly where you guide their hand",
+      "watch each other masturbate and say what you want to see",
+      "take turns using your mouth and hands to pleasure each other",
+      "kiss and lick your partner between their thighs",
+      "let your partner use a vibrator on you while you tell them what feels good",
+      "get on top of your partner and set a slow rhythm",
+      "tell your partner exactly where and how you want to be touched under your clothes",
+      "give your partner a slow striptease",
+      "whisper a detailed sexual fantasy while your partner listens, with no expectation to act it out",
+      "talk dirty and say exactly what you want",
+      "try a brief blindfolded touch game",
+      "spank your partner lightly while they tell you what feels good",
+      "guide your partner through a position you both want to try",
+      "make each other come with hands, mouth, or a toy",
+      "tell your partner where you want them to come",
+      "take turns saying exactly what you want your partner to do next",
+      "make out while your partner touches you over your underwear",
+      "touch your partner's nipples and follow their instructions",
+      "tell your partner what words would make you feel filthy, wanted, and safe at the same time",
+      "choose one sex act from a shared yes-list and set a time limit",
+      "give your partner oral sex while they tell you what feels best",
+      "let your partner finger you while you direct their pace and pressure",
+      "touch your partner under their underwear exactly where they guide you",
+      "have your partner sit back and watch you touch yourself",
+      "say one explicit thing you want your partner to do, then ask what they want in return",
+      "try a position where your partner can see your face",
+      "tell your partner whether you want to swallow, use a condom, or stop before anyone comes",
+      "act out a brief power-play scene",
+      "kiss your partner from their mouth down their body",
+      "ask your partner to guide your mouth or hands",
+      "describe in detail how you want to make your partner come, then ask what they want",
+      "use your teeth to slowly tug your partner's underwear down",
+      "pull your partner's underwear off with your teeth, then kiss them",
+      "give your partner oral sex and let them tell you what feels best",
+      "let your partner go down on you and tell them exactly what you want",
+      "use your fingers to make your partner come",
+      "ride your partner and set the pace",
+      "tell your partner a graphic fantasy in their ear",
+      "strip for your partner one item at a time",
+      "have your partner strip you one item at a time",
+      "kiss your partner from their mouth down to their inner thighs",
+      "choose an explicit position and act it out",
+      "take turns making each other come with hands and mouth",
+      "show your partner how you touch yourself",
+      "talk dirty until you both name exactly what you want",
+      "suck your partner's nipples while your hands explore their body",
+      "let your partner guide your head while you give them oral sex",
+      "tell your partner where you want them to come",
+      "have your partner touch you under your underwear while you make out",
+      "take the lead and tell your partner where to put their hands",
+      "let your partner take the lead and follow their directions",
+      "kiss your partner's body while they tell you where to linger",
+      "use a vibrator on your partner while they watch you",
+      "ask your partner to say exactly what they want you to do next",
+      "whisper the filthiest thing you want your partner to do to you",
+      "make your partner beg for another kiss",
+      "get on top and tell your partner how you want to be touched",
+      "give your partner a slow, teasing striptease",
+      "let your partner kiss you wherever they want",
+      "make out while your partner tells you what they want next",
+      "use your hands to bring your partner close to orgasm",
+      "let your partner use their mouth and hands to pleasure you",
+      "take turns describing the dirtiest thing you have imagined doing together",
+      "tell your partner how you want them to fuck you",
+      "tell your partner how you want to fuck them",
+      "choose a sex toy and show your partner how you want to use it",
+      "lie back while your partner kisses down your body",
+      "touch your partner exactly where they point",
+      "give your partner a kiss that turns into a slow make-out",
+      "undress each other slowly, one piece at a time",
+      "tell your partner the words you want to hear while they touch you",
+      "let your partner choose the pace while you make out",
+      "show your partner how you want their mouth to feel on you",
+      "use your mouth to tease your partner before giving them what they want",
+      "take turns saying one explicit thing you want to try tonight",
+      "sit in your partner's lap and show them what you want",
+      "give your partner a slow kiss between their thighs",
+      "have your partner kiss and lick you wherever you point",
+      "tell your partner exactly how you want them to make you come"
+    ];
+
+    const dareFormats = [
+      (action) => `Your dare: ${action}.`,
+      (action) => `Make this your next move: ${action}.`,
+      (action) => `Take the lead: ${action}.`,
+      (action) => `Tonight's challenge: ${action}.`,
+      (action) => `For this round: ${action}.`,
+      (action) => `Try this one: ${action}.`,
+      (action) => `Your move: ${action}.`,
+      (action) => `Turn up the heat: ${action}.`,
+      (action) => `Make it happen: ${action}.`,
+      (action) => `Take your time with this: ${action}.`,
+      (action) => `Get close and ${action}.`,
+      (action) => `Set the mood, then ${action}.`,
+      (action) => `Take turns: ${action}.`,
+      (action) => `Make this moment count: ${action}.`,
+      (action) => `Go bold: ${action}.`,
+      (action) => `Keep it slow and ${action}.`,
+      (action) => `Make your partner blush: ${action}.`,
+      (action) => `Bring the fantasy to life: ${action}.`,
+      (action) => `Give them a night to remember: ${action}.`,
+      (action) => `Be direct and ${action}.`,
+      (action) => `Get playful and ${action}.`,
+      (action) => `Make the first move: ${action}.`,
+      (action) => `Turn this into a private moment: ${action}.`,
+      (action) => `Show them what you want: ${action}.`,
+      (action) => `Do this your way: ${action}.`
+    ];
+
+    function buildDeck(deck, topics, formats, tag, guidance) {
+      const additions = formats.flatMap((format) => topics.map((topic) => [tag, format(topic), guidance]));
+      deck.cards = shuffleCards([...deck.cards, ...additions]).slice(0, 2000);
+    }
+
+    buildDeck(decks.deep, deepTopics, deepFormats, "Connection", "Share at your own pace. Listening matters more than having a perfect answer.");
+    buildDeck(decks.spicy, spicyTopics, spicyFormats, "Desire", "Keep it mutual: a maybe is a conversation, and either of you can pass.");
+    buildDeck(decks.dares, dareActions, dareFormats, "Dare", "Choose your favorite and make it your own.");
+
+    const categoryButtons = Array.from(document.querySelectorAll(".category"));
+    const title = document.getElementById("deck-title");
+    const subtitle = document.getElementById("deck-subtitle");
+    const tag = document.getElementById("card-tag");
+    const number = document.getElementById("card-number");
+    const prompt = document.getElementById("prompt");
+    const hint = document.getElementById("card-hint");
+    const progress = document.getElementById("deck-progress");
+    const flashcard = document.getElementById("flashcard");
+    const modal = document.getElementById("welcome-modal");
+    const startButton = document.getElementById("start-btn");
+    const genderTab = document.getElementById("gender-tab");
+    const adultCheck = document.getElementById("adult-check");
+    let activeCategory = "deep";
+    let selectedTheme = "";
+    let currentIndex = 0;
+    let randomCards = [];
+    let hasStarted = false;
+
+    function currentCards() {
+      if (activeCategory === "random") {
+        return randomCards;
+      }
+      return decks[activeCategory].cards.map((card) => ({ category: activeCategory, card }));
+    }
+
+    function renderCard() {
+      const cards = currentCards();
+      const item = cards[currentIndex % cards.length];
+      let [label, question, guidance] = item.card;
+      if (activeCategory === "deep" && currentIndex % decks.deep.cards.length === 3 && selectedTheme) {
+        label = "Your perspective";
+        question = selectedTheme === "feminine"
+          ? "What helps you feel especially appreciated and respected as a woman in this relationship?"
+          : "What helps you feel especially appreciated and respected as a man in this relationship?";
+        guidance = "Share only what feels right. Listen with curiosity, not assumptions.";
+      }
+      const cardIndex = activeCategory === "random" ? currentIndex + 1 : (currentIndex % cards.length) + 1;
+      title.textContent = activeCategory === "random" ? "Surprise Me" : decks[activeCategory].title;
+      subtitle.textContent = activeCategory === "random" ? "A little connection, a little heat, all mixed up." : decks[activeCategory].subtitle;
+      tag.textContent = label;
+      number.textContent = String(cardIndex).padStart(2, "0") + (activeCategory === "random" ? " / ∞" : " / " + String(cards.length).padStart(2, "0"));
+      prompt.textContent = question;
+      hint.textContent = guidance;
+      progress.textContent = "CARD " + String(cardIndex).padStart(2, "0");
+      flashcard.style.animation = "none";
+      void flashcard.offsetWidth;
+      flashcard.style.animation = "";
+    }
+
+    function chooseCategory(category) {
+      activeCategory = category;
+      currentIndex = 0;
+      if (category === "random") {
+        randomCards = shuffleCards(Object.keys(decks).flatMap((key) => decks[key].cards.map((card) => ({ category: key, card }))));
+      }
+      categoryButtons.forEach((button) => {
+        const active = button.dataset.category === category;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+      renderCard();
+    }
+
+    function nextCard() {
+      currentIndex += 1;
+      renderCard();
+    }
+
+    categoryButtons.forEach((button) => button.addEventListener("click", () => chooseCategory(button.dataset.category)));
+    document.getElementById("next-btn").addEventListener("click", nextCard);
+    genderTab.addEventListener("click", () => {
+      modal.classList.remove("hidden");
+      genderTab.setAttribute("aria-expanded", "true");
+      document.querySelector("[data-theme-choice]").focus();
+      startButton.querySelector("#start-label").textContent = hasStarted ? "Save selection" : "Start our deck";
+    });
+    document.querySelectorAll("[data-theme-choice]").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedTheme = button.dataset.themeChoice;
+        document.documentElement.dataset.theme = selectedTheme;
+        document.querySelectorAll("[data-theme-choice]").forEach((choice) => choice.classList.toggle("selected", choice === button));
+        document.querySelector('meta[name="theme-color"]').content = selectedTheme === "masculine" ? "#101827" : "#f5efff";
+        document.getElementById("profile-label").textContent = selectedTheme === "masculine" ? "Gender: Male" : "Gender: Female";
+        startButton.disabled = !adultCheck.checked || !selectedTheme;
+        if (hasStarted) renderCard();
+      });
+    });
+    adultCheck.addEventListener("change", () => { startButton.disabled = !adultCheck.checked || !selectedTheme; });
+    startButton.addEventListener("click", () => {
+      if (!selectedTheme || !adultCheck.checked) return;
+      modal.classList.add("hidden");
+      genderTab.setAttribute("aria-expanded", "false");
+      const isFirstStart = !hasStarted;
+      hasStarted = true;
+      document.getElementById(isFirstStart ? "next-btn" : "gender-tab").focus();
+    });
+    renderCard();
+  </script>
+</body>
+</html>
